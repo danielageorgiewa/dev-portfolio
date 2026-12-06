@@ -1,0 +1,197 @@
+---
+// Home · "From the blog" (Figma 277:64): the latest three posts, directly under About
+// (Daniela, Dec 2026; Figma draws it between Beyond code and Contact).
+// Rendered only when there are published posts. With one or two posts the cards keep the
+// width of a third and sit on the left. The phone layout is not drawn in Figma: it follows
+// the phone blog index (277:95).
+import Button from '../Button.astro';
+import { getBlog } from '../../content/blog';
+import { formatDate, isoDate, type Post } from '../../lib/blog';
+import { blogHref, postHref, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+}
+const { lang, posts } = Astro.props;
+const t = getBlog(lang);
+---
+
+<section class="fb" id="blog">
+  <div class="wrap fb__inner">
+    <div class="fb__head">
+      <h2 class="fb__title display" set:html={t.home.title} />
+      <Button variant="secondary" href={blogHref(lang)} arrow="→">{t.home.all}</Button>
+    </div>
+    <ul class="fb__cards" data-reveal-group>
+      {
+        posts.map((p, i) => (
+          <li class="card">
+            <div class="card__top">
+              <p class="card__meta">
+                <span class:list={['eyebrow', { 'card__cat--latest': i === 0 }]}>{t.category[p.category]}</span>
+                <time class="card__date mono" datetime={isoDate(p.date)}>
+                  {formatDate(p.date, lang)}
+                </time>
+              </p>
+              <h3 class="card__title display">
+                <a class="card__link" href={postHref(lang, p.slug)}>
+                  {p.fullTitle}
+                </a>
+              </h3>
+              <p class="card__lead">{p.lead}</p>
+            </div>
+            <p class="card__read" aria-hidden="true">
+              {t.index.read}
+              <span>→</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .fb__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding-top: 110px;
+    padding-bottom: 110px;
+  }
+  .fb__head {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .fb__title {
+    font-size: calc(118 * var(--u) * var(--display-scale));
+    line-height: calc(118 * var(--u));
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .fb__cards {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .card {
+    position: relative;
+    flex: 0 1 calc((100% - 48px) / 3);
+    min-width: 0;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 28px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius);
+    background: var(--bg-paper);
+  }
+  .card__top {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+  }
+  .card__meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+  .card__cat--latest {
+    color: var(--accent-crimson);
+  }
+  .card__date {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--site-muted);
+  }
+  .card__title {
+    font-size: calc(36px * var(--display-scale));
+    line-height: 40px;
+    letter-spacing: -0.015em;
+  }
+  /* The whole card is the link. */
+  .card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card__link:focus-visible {
+    outline: none;
+  }
+  .card:has(.card__link:focus-visible) {
+    outline: 2px solid var(--accent-crimson);
+    outline-offset: 3px;
+  }
+  .card__lead {
+    font-size: 15.5px;
+    line-height: 25px;
+    letter-spacing: -0.002em;
+    color: var(--text-secondary);
+  }
+  .card__read {
+    display: inline-flex;
+    gap: 0.55em;
+    font-size: 14.5px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.003em;
+    white-space: nowrap;
+  }
+  .card__read span {
+    transition: transform 0.3s var(--ease-lift);
+  }
+  .card:hover .card__read span {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 1099.98px) {
+    .card__title {
+      font-size: calc(30px * var(--display-scale));
+      line-height: 34px;
+    }
+  }
+
+  /* ---- Phone (not drawn; follows 277:95) ---- */
+  @media (max-width: 767.98px) {
+    .fb__inner {
+      gap: 24px;
+      padding-top: 72px;
+      padding-bottom: 72px;
+    }
+    .fb__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .fb__title {
+      font-size: calc(56 * var(--u) * var(--display-scale));
+      line-height: calc(58 * var(--u));
+    }
+    .fb__cards {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      flex: none;
+      min-height: 0;
+      gap: 22px;
+      padding: 22px 20px 24px;
+    }
+    .card__top {
+      gap: 14px;
+    }
+    .card__title {
+      font-size: calc(30px * var(--display-scale));
+      line-height: 34px;
+    }
+  }
+</style>

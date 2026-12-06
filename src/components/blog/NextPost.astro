@@ -1,0 +1,96 @@
+---
+// "Next post" band (Figma 276:165, phone 277:244): the whole band is one link. Same pattern
+// as the case study band (components/case/Next.astro); the button is round, as drawn.
+interface Props {
+  kicker: string;
+  title: string;
+  href: string;
+}
+const { kicker, title, href } = Astro.props;
+---
+
+<a class="next" href={href}>
+  <span class="wrap next__inner">
+    <span class="next__kicker eyebrow">{kicker}</span>
+    <span class="next__row">
+      <span class="next__title display">{title}</span>
+      <span class="next__go" aria-hidden="true">→</span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .next {
+    display: block;
+    background: var(--bg-espresso);
+    color: var(--text-on-dark);
+    overflow: clip;
+  }
+  .next:focus-visible {
+    outline-offset: -6px;
+    outline-color: var(--text-on-dark);
+  }
+  .next__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-top: 110px;
+    padding-bottom: 110px;
+  }
+  .next__kicker {
+    color: var(--text-on-dark);
+  }
+  .next__row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .next__title {
+    flex: 1 0 0;
+    min-width: 0;
+    font-size: calc(76 * var(--u) * var(--display-scale));
+    line-height: calc(78 * var(--u));
+    letter-spacing: -0.02em;
+  }
+  .next__go {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--accent-crimson);
+    font-size: 30px;
+    line-height: 30px;
+    font-weight: 500;
+    transition:
+      background-color 0.25s ease,
+      transform 0.4s var(--ease-lift);
+  }
+  .next:hover .next__go {
+    background: var(--accent-crimson-deep);
+    transform: translateX(6px);
+  }
+
+  @media (max-width: 767.98px) {
+    .next__inner {
+      gap: 18px;
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+    .next__row {
+      gap: 20px;
+    }
+    .next__title {
+      font-size: calc(34 * var(--u) * var(--display-scale));
+      line-height: calc(37 * var(--u));
+      letter-spacing: -0.015em;
+    }
+    .next__go {
+      width: 64px;
+      height: 64px;
+      font-size: 20px;
+      line-height: 20px;
+    }
+  }
+</style>

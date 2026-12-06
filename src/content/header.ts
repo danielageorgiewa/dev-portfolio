@@ -6,6 +6,8 @@ import type { Lang } from '../i18n';
 
 export interface HeaderContent {
   back: string;
+  /** Blog pages link back to the work list with this label (Figma 275:19, 275:120). */
+  work: string;
   sections: { label: string; hash: string }[];
   navLabel: string;
   menu: string;
@@ -14,6 +16,7 @@ export interface HeaderContent {
 export const header: Record<Lang, HeaderContent> = {
   en: {
     back: 'All work',
+    work: 'Work',
     sections: [
       { label: 'Work', hash: 'work' },
       { label: 'Toolbox', hash: 'toolbox' },
@@ -24,6 +27,7 @@ export const header: Record<Lang, HeaderContent> = {
   },
   bg: {
     back: 'Всички проекти',
+    work: 'Проекти',
     sections: [
       { label: 'Проекти', hash: 'work' },
       { label: 'Технологии', hash: 'toolbox' },

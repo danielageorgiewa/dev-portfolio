@@ -1,0 +1,91 @@
+---
+// Terminal cover of the large post card (Figma 275:63, phone 277:119), drawn from the post's
+// `cover` frontmatter: command, result and an optional note. A number at the start of the
+// result is caramel, as drawn. The note is left out on phone.
+interface Props {
+  label: string;
+  cover: { command: string; result: string; note?: string };
+}
+const { label, cover } = Astro.props;
+const [, lead = '', rest = cover.result] = cover.result.match(/^(\d[\d.,]*)(.*)$/) ?? [];
+---
+
+<div class="cover" lang="en" aria-hidden="true">
+  <p class="cover__label eyebrow">{label}</p>
+  <p class="cover__command mono">{cover.command}</p>
+  <p class="cover__result mono">
+    <span class="cover__text">{lead && <span class="cover__num">{lead}</span>}{rest}</span>
+    <span class="cover__cursor"></span>
+  </p>
+  {cover.note && <p class="cover__note mono only-desktop">{cover.note}</p>}
+</div>
+
+<style>
+  .cover {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(380 * var(--u));
+    padding: calc(36 * var(--u));
+    border-radius: var(--radius);
+    background: var(--bg-espresso);
+    color: var(--text-on-dark-muted);
+    overflow: clip;
+  }
+  .cover__label {
+    color: var(--text-on-dark-muted);
+  }
+  .cover__command {
+    font-size: 15px;
+    line-height: 22px;
+    white-space: nowrap;
+  }
+  .cover__result {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: calc(46 * var(--u));
+    line-height: calc(54 * var(--u));
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--text-on-dark);
+  }
+  .cover__num {
+    color: var(--accent-caramel);
+  }
+  .cover__cursor {
+    flex: none;
+    width: calc(24 * var(--u));
+    height: calc(46 * var(--u));
+    background: var(--accent-caramel);
+  }
+  .cover__note {
+    font-size: 13px;
+    line-height: 20px;
+    white-space: pre;
+  }
+
+  /* ---- Phone (Figma 277:119) ---- */
+  @media (max-width: 767.98px) {
+    .cover {
+      gap: 12px;
+      min-height: 190px;
+      padding: 22px;
+    }
+    .cover__command {
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .cover__result {
+      gap: 10px;
+      font-size: calc(30 * var(--u));
+      line-height: 38px;
+    }
+    .cover__cursor {
+      width: calc(15 * var(--u));
+      height: calc(30 * var(--u));
+    }
+  }
+</style>

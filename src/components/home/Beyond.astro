@@ -7,8 +7,10 @@ import type { HomeContent } from '../../content/home';
 
 interface Props {
   t: HomeContent['beyond'];
+  /** Link under the CTF text to the write-ups, once there are any. */
+  writeUps?: { label: string; href: string };
 }
-const { t } = Astro.props;
+const { t, writeUps } = Astro.props;
 const FLAG = 'pr0j3ct_c0mpl3t3d';
 ---
 
@@ -30,6 +32,14 @@ const FLAG = 'pr0j3ct_c0mpl3t3d';
         </div>
         <h3 class="ctf__title display">{t.ctf.title}</h3>
         <p class="ctf__body body-large">{t.ctf.body}</p>
+        {
+          writeUps && (
+            <a class="ctf__link" href={writeUps.href}>
+              {writeUps.label}
+              <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
       </article>
     </div>
   </div>
@@ -115,6 +125,26 @@ const FLAG = 'pr0j3ct_c0mpl3t3d';
   .ctf__body {
     max-width: 640px;
     color: rgb(242 240 237 / 0.72);
+  }
+
+  .ctf__link {
+    display: inline-flex;
+    gap: 0.55em;
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.003em;
+    color: var(--text-on-dark);
+  }
+  .ctf__link span {
+    transition: transform 0.3s var(--ease-lift);
+  }
+  .ctf__link:hover span {
+    transform: translateX(3px);
+  }
+  .ctf__link:focus-visible {
+    outline-color: var(--text-on-dark);
   }
 
   /* Bulgarian (Figma 61:409): larger headings; the Cyrillic hint is JetBrains Mono. */

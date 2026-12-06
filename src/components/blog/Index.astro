@@ -1,0 +1,512 @@
+---
+// Blog index (Figma 275:16 EN, 275:117 BG, 277:95 phone): intro with the topic chips, the
+// latest post as a large card, the other posts as rows, and the follow card.
+// The same component draws the topic pages: `topic` narrows the posts and marks its chip.
+// The chips are plain links, so filtering works without JavaScript.
+import Button from '../Button.astro';
+import Chip from '../Chip.astro';
+import Cover from './Cover.astro';
+import { getBlog } from '../../content/blog';
+import { formatDate, getPosts, getTopics, isoDate } from '../../lib/blog';
+import { LINKEDIN_URL, blogHref, postHref, rssHref, topicHref, type Lang, type Topic } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  topic?: Topic;
+}
+const { lang, topic } = Astro.props;
+const t = getBlog(lang);
+const all = await getPosts(lang);
+const topics = await getTopics(lang);
+const posts = topic ? all.filter((p) => p.topic === topic) : all;
+const [latest, ...rest] = posts;
+
+const chips = [
+  { label: t.index.all, href: blogHref(lang), current: !topic },
+  ...topics.map((id) => ({ label: t.index.topics[id], href: topicHref(lang, id), current: id === topic })),
+];
+---
+
+<section class="bi">
+  <div class="wrap bi__inner">
+    <p class="eyebrow">{t.index.kicker}</p>
+    <h1 class="bi__title display" set:html={t.index.title} />
+    <p class="bi__lead">{t.index.lead}</p>
+    <div class="bi__filters">
+      <ul class="bi__topics">
+        {
+          chips.map((c) => (
+            <li>
+              <a class="topic" href={c.href} aria-current={c.current ? 'page' : undefined}>
+                {c.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="arrow-link only-desktop" href={rssHref(lang)}>
+        {t.index.rss}
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="latest">
+  <div class="wrap">
+    <article class:list={['feat', { 'feat--cover': latest.cover }]} data-reveal>
+      {latest.cover && <Cover label={t.coverLabel} cover={latest.cover} />}
+      <div class="feat__text">
+        <p class="feat__meta">
+          <span class="feat__kicker eyebrow">{t.index.latest} · {t.category[latest.category]}</span>
+          <span class="feat__date mono only-desktop">
+            <time datetime={isoDate(latest.date)}>{formatDate(latest.date, lang)}</time>{'  ·  '}{t.minutes.read(latest.minutes)}
+          </span>
+        </p>
+        <h2 class="feat__title display">
+          <a class="feat__link" href={postHref(lang, latest.slug)}>{latest.fullTitle}</a>
+        </h2>
+        <p class="feat__lead">{latest.lead}</p>
+        {
+          latest.tools.length > 0 && (
+            <ul class="feat__tags only-desktop">
+              {latest.tools.map((tag) => <Chip size="sm">{tag}</Chip>)}
+            </ul>
+          )
+        }
+        <p class="feat__date mono only-phone">
+          <time datetime={isoDate(latest.date)}>{formatDate(latest.date, lang)}</time>{'  ·  '}{t.minutes.read(latest.minutes)}
+        </p>
+        <p class="arrow-link" aria-hidden="true">
+          {t.index.read}
+          <span>→</span>
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+
+{
+  rest.length > 0 && (
+    <section class="posts">
+      <div class="wrap posts__inner">
+        {topic ? (
+          <h2 class="posts__title display">{t.index.topics[topic]}</h2>
+        ) : (
+          <h2 class="posts__title display" set:html={t.index.allPosts} />
+        )}
+        <ul class="posts__list" data-reveal-group>
+          {rest.map((p) => (
+            <li>
+              <a class="row" href={postHref(lang, p.slug)}>
+                <span class="row__meta">
+                  <time class="row__date mono" datetime={isoDate(p.date)}>
+                    {formatDate(p.date, lang)}
+                  </time>
+                  <span class="row__sep only-phone" aria-hidden="true">{'  ·  '}</span>
+                  <span class="row__cat">{t.category[p.category]}</span>
+                </span>
+                <h3 class="row__title display">{p.fullTitle}</h3>
+                <span class="row__time only-desktop">{t.minutes.short(p.minutes)}</span>
+                <span class="row__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<section class:list={['follow', { 'follow--alone': rest.length === 0 }]}>
+  <div class="wrap">
+    <div class="follow__card" data-reveal>
+      <div class="follow__text">
+        <h2 class="follow__title display">{t.index.follow.title}</h2>
+        <p class="follow__body">{t.index.follow.body}</p>
+      </div>
+      <div class="follow__buttons">
+        <Button variant="secondary" href={rssHref(lang)} arrow="↗">{t.index.follow.rss}</Button>
+        <Button variant="secondary" href={LINKEDIN_URL} arrow="↗" rel="noopener">{t.index.follow.linkedin}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---- Intro ---- */
+  .bi__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    align-items: flex-start;
+    padding-top: calc(var(--header-h) + 110px);
+    padding-bottom: 56px;
+  }
+  .bi__title {
+    font-size: calc(150 * var(--u) * var(--display-scale));
+    line-height: calc(150 * var(--u));
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .bi__lead {
+    width: min(780px, 100%);
+    font-size: 22px;
+    line-height: 34px;
+    letter-spacing: -0.005em;
+    color: var(--text-secondary);
+  }
+  .bi__filters {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 20px;
+  }
+  .bi__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topic {
+    display: inline-flex;
+    padding: 7px 14px;
+    border: 1px solid var(--site-border-chip);
+    border-radius: var(--radius);
+    font-size: 12.5px;
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+  .topic:hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+  .topic[aria-current] {
+    background: var(--bg-espresso);
+    border-color: var(--bg-espresso);
+    color: var(--text-on-dark);
+  }
+  .arrow-link {
+    display: inline-flex;
+    gap: 0.55em;
+    font-size: 14.5px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.003em;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+  .arrow-link span {
+    transition: transform 0.3s var(--ease-lift);
+  }
+  a.arrow-link:hover span {
+    transform: translate(2px, -2px);
+  }
+
+  /* ---- Latest post ---- */
+  .feat {
+    position: relative;
+    display: flex;
+    gap: 48px;
+    padding: 40px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius);
+    background: var(--bg-paper);
+  }
+  .feat__text {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .feat :global(.cover) {
+    order: 1;
+    flex: none;
+    width: calc(560 * var(--u));
+  }
+  .feat__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+  }
+  .feat__kicker {
+    color: var(--accent-crimson);
+  }
+  .feat__date {
+    font-size: 13px;
+    line-height: 18px;
+    white-space: pre;
+    color: var(--site-muted);
+  }
+  .feat__title {
+    font-size: calc(56px * var(--display-scale));
+    line-height: 58px;
+    letter-spacing: -0.02em;
+  }
+  /* The whole card is the link. */
+  .feat__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .feat__link:focus-visible {
+    outline: none;
+  }
+  .feat:has(.feat__link:focus-visible) {
+    outline: 2px solid var(--accent-crimson);
+    outline-offset: 3px;
+  }
+  .feat__lead {
+    font-size: 18px;
+    line-height: 29px;
+    letter-spacing: -0.003em;
+    color: var(--text-secondary);
+  }
+  .feat__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .feat:hover .arrow-link span {
+    transform: translateX(3px);
+  }
+
+  /* ---- All posts ---- */
+  .posts__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+  .posts__title {
+    font-size: calc(50px * var(--display-scale));
+    line-height: 54px;
+    letter-spacing: -0.02em;
+  }
+  .posts__list {
+    border-bottom: 1px solid var(--border-line);
+  }
+  .row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding: 26px 0;
+    border-top: 1px solid var(--border-line);
+  }
+  .row__meta {
+    flex: none;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    color: var(--site-muted);
+  }
+  .row__date {
+    width: 130px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .row__cat {
+    width: 130px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+  .row__title {
+    flex: 1 0 0;
+    min-width: 0;
+    font-size: calc(30px * var(--display-scale));
+    line-height: 36px;
+    letter-spacing: -0.01em;
+  }
+  .row__time {
+    flex: none;
+    width: 70px;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: right;
+    color: var(--site-muted);
+  }
+  .row__arrow {
+    flex: none;
+    font-size: 18px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--accent-crimson);
+    transition: transform 0.3s var(--ease-lift);
+  }
+  .row:hover .row__arrow {
+    transform: translateX(4px);
+  }
+
+  /* ---- Follow ---- */
+  .follow {
+    padding-bottom: 110px;
+  }
+  .follow--alone {
+    padding-top: 96px;
+  }
+  .follow__card {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    padding: 36px 40px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius);
+    background: var(--bg-paper);
+  }
+  .follow__text {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .follow__title {
+    font-size: calc(36px * var(--display-scale));
+    line-height: 40px;
+    letter-spacing: -0.015em;
+  }
+  .follow__body {
+    font-size: 16.5px;
+    line-height: 26px;
+    letter-spacing: -0.003em;
+    color: var(--text-secondary);
+  }
+  .follow__buttons {
+    flex: none;
+    display: flex;
+    gap: 12px;
+  }
+
+  /* ---- Phone (Figma 277:95) ---- */
+  @media (max-width: 767.98px) {
+    .bi__inner {
+      gap: 22px;
+      padding-top: calc(var(--header-h) + 32px);
+      padding-bottom: 36px;
+    }
+    .bi__title {
+      font-size: calc(84 * var(--u) * var(--display-scale));
+      line-height: calc(84 * var(--u));
+    }
+    .bi__lead {
+      font-size: 19px;
+      line-height: 30px;
+      letter-spacing: -0.004em;
+    }
+    .bi__filters {
+      padding-top: 0;
+    }
+
+    .feat {
+      flex-direction: column;
+      gap: 18px;
+      padding: 16px 16px 24px;
+    }
+    .feat :global(.cover) {
+      order: 0;
+      width: 100%;
+    }
+    .feat__text {
+      flex: none;
+      gap: 18px;
+    }
+    .feat__title {
+      font-size: calc(36px * var(--display-scale));
+      line-height: 40px;
+      letter-spacing: -0.015em;
+    }
+    .feat__lead {
+      font-size: 16px;
+      line-height: 26px;
+    }
+    .feat__date {
+      font-size: 12.5px;
+    }
+
+    .posts__inner {
+      gap: 24px;
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+    .posts__title {
+      font-size: calc(44px * var(--display-scale));
+      line-height: 46px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 16px;
+      padding: 20px 0;
+    }
+    /* Category first, then the date, in one line of Inter (Figma 277:135). */
+    .row__meta {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 0;
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      white-space: pre;
+    }
+    .row__date,
+    .row__cat {
+      width: auto;
+      font: inherit;
+      letter-spacing: inherit;
+    }
+    .row__title {
+      grid-column: 1;
+      font-size: calc(24px * var(--display-scale));
+      line-height: 29px;
+    }
+    .row__arrow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    .follow {
+      padding-bottom: 56px;
+    }
+    .follow--alone {
+      padding-top: 56px;
+    }
+    .follow__card {
+      flex-direction: column;
+      gap: 14px;
+      align-items: stretch;
+      padding: 24px 20px;
+    }
+    .follow__title {
+      font-size: calc(30px * var(--display-scale));
+      line-height: 34px;
+    }
+    .follow__body {
+      font-size: 16px;
+      line-height: 25px;
+    }
+    .follow__buttons {
+      gap: 10px;
+      padding-top: 6px;
+    }
+    .follow__buttons :global(.btn) {
+      flex: 1 0 0;
+      min-width: 0;
+      padding-inline: 12px;
+    }
+  }
+</style>

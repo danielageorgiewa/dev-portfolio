@@ -64,12 +64,16 @@
   --header-h: 79px; /* SiteHeader: 20 + 38 + 20 + 1px line (Figma 54:38) */
 
   --ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Blog headings: Figma draws Cormorant 10% larger than Instrument Serif at every size. */
+  --display-scale: 1;
 }
 
 /* Bulgarian headings are set in Cormorant Medium / Medium Italic. */
 :root:lang(bg) {
   --font-display: 'Cormorant', 'Instrument Serif', Georgia, serif;
   --display-weight: 500;
+  --display-scale: 1.1;
 }
 
 @media (max-width: 767.98px) {

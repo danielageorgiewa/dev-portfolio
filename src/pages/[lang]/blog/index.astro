@@ -1,0 +1,18 @@
+---
+// Blog index. With no published posts this route does not exist (src/lib/blog.ts).
+import Base from '../../../layouts/Base.astro';
+import Index from '../../../components/blog/Index.astro';
+import { getBlog } from '../../../content/blog';
+import { hasPosts } from '../../../lib/blog';
+import { getStaticLangPaths, type Lang } from '../../../i18n';
+
+export async function getStaticPaths() {
+  return (await hasPosts()) ? getStaticLangPaths() : [];
+}
+const lang = Astro.params.lang as Lang;
+const t = getBlog(lang);
+---
+
+<Base lang={lang} title={t.meta.title} description={t.index.lead} page="blog" ogImage={`/og/${lang}.png`}>
+  <Index lang={lang} />
+</Base>

@@ -2,13 +2,17 @@
 // Footer (Figma 44:90). The hidden second flag sits in a data attribute here: nothing on the
 // page shows it, it is only findable in devtools.
 import { getHome } from '../content/home';
-import { href, type Lang } from '../i18n';
+import { getBlog } from '../content/blog';
+import { hasPosts } from '../lib/blog';
+import { blogHref, rssHref, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const t = getHome(lang).footer;
+// Blog and RSS links, once a post is published. Not drawn in Figma: footer text, underlined on hover.
+const blog = (await hasPosts()) ? getBlog(lang) : undefined;
 ---
 
 <footer class="footer" data-flag="dg{l3ts_t4lk}">
@@ -25,6 +29,14 @@ const t = getHome(lang).footer;
         )
       }
     </p>
+    {
+      blog && (
+        <nav class="footer__links" aria-label={blog.label}>
+          <a href={blogHref(lang)}>{blog.label}</a>
+          <a href={rssHref(lang)}>{blog.rssLabel}</a>
+        </nav>
+      )
+    }
     <p class="footer__right">{t.right}</p>
   </div>
 </footer>
@@ -46,6 +58,14 @@ const t = getHome(lang).footer;
   .footer__left {
     flex: 1 0 0;
     min-width: 0;
+  }
+  .footer__links {
+    display: flex;
+    gap: 16px;
+  }
+  .footer__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   /* ---- Phone (Figma 58:241) ---- */
   @media (max-width: 767.98px) {

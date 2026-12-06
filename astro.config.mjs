@@ -1,5 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { codeBlocks, figures } from './scripts/markdown-blog.mjs';
 import { cspHeaders } from './scripts/csp-headers.mjs';
 
 export default defineConfig({
@@ -8,6 +10,12 @@ export default defineConfig({
   trailingSlash: 'ignore',
   // The CSS goes into the page: no render-blocking stylesheet requests after the HTML arrives.
   build: { inlineStylesheets: 'always' },
+  // Blog posts (src/blog/). Code blocks are not highlighted: scripts/markdown-blog.mjs gives
+  // them their bar, language label and prompt colours at build time.
+  markdown: {
+    syntaxHighlight: false,
+    processor: satteri({ hastPlugins: [codeBlocks, figures] }),
+  },
   integrations: [
     sitemap({
       // Only the real pages: no 404s and no root redirect page.

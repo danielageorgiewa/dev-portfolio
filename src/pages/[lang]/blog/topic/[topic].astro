@@ -1,0 +1,29 @@
+---
+// One topic of the blog: the index, narrowed. Only topics that have posts get a page.
+import Base from '../../../../layouts/Base.astro';
+import Index from '../../../../components/blog/Index.astro';
+import { getBlog } from '../../../../content/blog';
+import { getTopics } from '../../../../lib/blog';
+import { LANGS, type Lang, type Topic } from '../../../../i18n';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    for (const topic of await getTopics(lang)) paths.push({ params: { lang, topic } });
+  }
+  return paths;
+}
+const lang = Astro.params.lang as Lang;
+const topic = Astro.params.topic as Topic;
+const t = getBlog(lang);
+---
+
+<Base
+  lang={lang}
+  title={`${t.index.topics[topic]} · ${t.meta.title}`}
+  description={t.index.lead}
+  page={`blog/topic/${topic}`}
+  ogImage={`/og/${lang}.png`}
+>
+  <Index lang={lang} topic={topic} />
+</Base>

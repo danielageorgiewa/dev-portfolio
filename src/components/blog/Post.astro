@@ -1,0 +1,667 @@
+---
+// Blog post (Figma 276:47, phone 277:171): intro with the facts row, "On this page", the
+// lab note, the Markdown body, tags and the author block.
+// The body is HTML from Markdown, so its styles are :global() under .prose. The code block
+// markup comes from scripts/markdown-blog.mjs; src/scripts/blog.ts adds the Copy buttons and
+// highlights the current section in "On this page". Without JavaScript nothing is missing
+// but those two.
+import { render } from 'astro:content';
+import Button from '../Button.astro';
+import Chip from '../Chip.astro';
+import { getBlog } from '../../content/blog';
+import { getCv } from '../../content/cv';
+import { getHome } from '../../content/home';
+import { formatDate, isoDate, type Post } from '../../lib/blog';
+import { blogHref, cvHref, href, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  post: Post;
+}
+const { lang, post } = Astro.props;
+const t = getBlog(lang);
+const cv = getCv(lang);
+const { Content, headings } = await render(post.entry);
+const sections = headings.filter((h) => h.depth === 2);
+const note = post.labNote === false ? undefined : (post.labNote ?? (post.category === 'write-up' ? t.post.labNote : undefined));
+const date = formatDate(post.date, lang);
+---
+
+<article class="post">
+  <header class="wrap post__intro">
+    <a class="post__back" href={blogHref(lang)}>
+      <span aria-hidden="true">←</span>
+      {t.post.back}
+    </a>
+    <div class="post__head">
+      <p class="post__kicker eyebrow">
+        {t.category[post.category]}{post.subject && ` · ${post.subject}`}
+      </p>
+      <h1 class="post__title display">{post.title}{post.titleEm && <Fragment>{' '}<em>{post.titleEm}</em></Fragment>}</h1>
+      <p class="post__lead">{post.lead}</p>
+    </div>
+    <dl class="post__facts" data-reveal-group>
+      <div class="fact">
+        <dt class="eyebrow">{t.post.published}</dt>
+        <dd class="fact__value">
+          <time datetime={isoDate(post.date)}>{date}</time><span class="only-phone">{'  ·  '}{t.minutes.long(post.minutes)}</span>
+        </dd>
+      </div>
+      <div class="fact only-desktop">
+        <dt class="eyebrow">{t.post.readingTime}</dt>
+        <dd class="fact__value">{t.minutes.long(post.minutes)}</dd>
+      </div>
+      {
+        post.where && (
+          <div class="fact">
+            <dt class="eyebrow">{t.post.where}</dt>
+            <dd class="fact__value">{post.where}</dd>
+          </div>
+        )
+      }
+      {
+        post.tools.length > 0 && (
+          <div class="fact">
+            <dt class="eyebrow">{t.post.tools}</dt>
+            <dd>
+              <ul class="chips">
+                {post.tools.map((tool) => <Chip size="sm">{tool}</Chip>)}
+              </ul>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+    {
+      sections.length > 0 && (
+        <details class="toc-phone only-phone">
+          <summary>
+            <span>{t.post.onThisPage} · {t.post.sections(sections.length)}</span>
+            <span class="toc-phone__mark" aria-hidden="true"></span>
+          </summary>
+          <ol>
+            {sections.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+  </header>
+
+  <div class="wrap post__body">
+    <div class="post__side only-desktop">
+      {
+        sections.length > 0 && (
+          <nav class="toc" aria-label={t.post.onThisPage} data-toc>
+            <p class="eyebrow">{t.post.onThisPage}</p>
+            <ol>
+              {sections.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`} data-toc-link>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </div>
+    <div class="post__article">
+      {
+        note && (
+          <aside class="note">
+            <p class="note__label">{t.post.labOnly}</p>
+            <p class="note__text">{note}</p>
+          </aside>
+        )
+      }
+      <div class="prose" data-post-body data-copy-label={cv.download.verify.copy} data-copy-done={cv.download.verify.copied}>
+        <Content />
+      </div>
+      {
+        post.tags.length > 0 && (
+          <ul class="chips post__tags">
+            {post.tags.map((tag) => <Chip size="sm">{tag}</Chip>)}
+          </ul>
+        )
+      }
+      <footer class="author">
+        <div class="author__who">
+          <p class="eyebrow">{t.post.writtenBy}</p>
+          <p class="author__name display">{cv.name}</p>
+          <p class="author__title">{cv.title}</p>
+        </div>
+        <div class="author__buttons">
+          <Button variant="secondary" href={cvHref(lang)}>{t.post.cv}</Button>
+          <Button variant="primary" href={`${href(lang)}#contact`} arrow="→">{getHome(lang).hero.start}</Button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* ---- Intro ---- */
+  .post__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    align-items: flex-start;
+    padding-top: calc(var(--header-h) + 72px);
+    padding-bottom: 56px;
+  }
+  .post__back {
+    display: inline-flex;
+    gap: 0.6em;
+    font-size: 13.5px;
+    line-height: 18px;
+    letter-spacing: -0.002em;
+    color: var(--site-ink-soft);
+  }
+  .post__back span {
+    transition: transform 0.3s var(--ease-lift);
+  }
+  .post__back:hover {
+    color: var(--text-primary);
+  }
+  .post__back:hover span {
+    transform: translateX(-3px);
+  }
+  .post__head {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    padding-top: 28px;
+  }
+  .post__kicker {
+    color: var(--accent-crimson);
+  }
+  .post__title {
+    font-size: calc(104 * var(--u) * var(--display-scale));
+    line-height: calc(104 * var(--u));
+    letter-spacing: -0.02em;
+  }
+  .post__lead {
+    width: min(780px, 100%);
+    font-size: 22px;
+    line-height: 34px;
+    letter-spacing: -0.005em;
+    color: var(--text-secondary);
+  }
+  .post__facts {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    padding-top: 24px;
+  }
+  .fact {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-line);
+  }
+  .fact__value {
+    font-size: 16.5px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+  }
+  .fact__value span {
+    white-space: pre;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ---- Body ---- */
+  .post__body {
+    display: grid;
+    grid-template-columns: calc(260 * var(--u)) minmax(0, 760px);
+    gap: calc(108 * var(--u));
+    align-items: start;
+    padding-top: 48px;
+    padding-bottom: 110px;
+  }
+  .post__side {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+  .toc {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .toc ol {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .toc a {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 14.5px;
+    line-height: 22px;
+    letter-spacing: -0.003em;
+    color: var(--site-muted);
+    transition: color 0.2s ease;
+  }
+  .toc a::before {
+    content: '';
+    flex: none;
+    width: 2px;
+    height: 18px;
+    margin-top: 2px;
+    background: var(--border-line);
+    transition: background-color 0.2s ease;
+  }
+  .toc a:hover,
+  .toc a[aria-current] {
+    color: var(--text-primary);
+  }
+  .toc a[aria-current] {
+    font-weight: 500;
+  }
+  .toc a[aria-current]::before {
+    background: var(--accent-crimson);
+  }
+
+  .post__article {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    min-width: 0;
+  }
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 24px 22px;
+    border-radius: var(--radius);
+    background: var(--bg-sand);
+  }
+  .note__label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--site-muted);
+  }
+  .note__text {
+    font-size: 16.5px;
+    line-height: 26px;
+    letter-spacing: -0.003em;
+    color: var(--site-ink-soft);
+  }
+
+  /* The Markdown blocks join the article's column, so one gap spaces everything. */
+  .prose {
+    display: contents;
+    --prose-size: 18px;
+    --prose-line: 31px;
+  }
+  .prose :global(:is(p, li, blockquote)) {
+    font-size: var(--prose-size);
+    line-height: var(--prose-line);
+    letter-spacing: -0.003em;
+    color: var(--site-ink-soft);
+  }
+  .prose :global(:is(h2, h3)) {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight, 400);
+    color: var(--text-primary);
+    scroll-margin-top: calc(var(--header-h) + 8px);
+  }
+  .prose :global(h2) {
+    padding-top: 22px;
+    font-size: calc(42px * var(--display-scale));
+    line-height: 46px;
+    letter-spacing: -0.015em;
+  }
+  .prose :global(h3) {
+    padding-top: 6px;
+    font-size: calc(30px * var(--display-scale));
+    line-height: 36px;
+    letter-spacing: -0.01em;
+  }
+  .prose :global(:lang(bg):is(h2, h3)) {
+    font-feature-settings: 'locl' 0;
+  }
+  .prose :global(strong) {
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .prose :global(a) {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-crimson);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 0.2s ease;
+  }
+  .prose :global(a:hover) {
+    color: var(--accent-crimson);
+  }
+  .prose :global(:is(ul, ol)) {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prose :global(li) {
+    position: relative;
+    padding-left: 27px;
+  }
+  .prose :global(li > :is(ul, ol)) {
+    margin-top: 10px;
+  }
+  .prose :global(ul > li::before) {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 13px;
+    width: 5px;
+    height: 5px;
+    background: var(--accent-crimson);
+  }
+  .prose :global(ol) {
+    counter-reset: item;
+  }
+  .prose :global(ol > li) {
+    counter-increment: item;
+  }
+  .prose :global(ol > li::before) {
+    content: counter(item);
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent-crimson);
+  }
+  .prose :global(blockquote) {
+    margin: 0;
+    padding-left: 22px;
+    border-left: 2px solid var(--accent-crimson);
+    color: var(--text-secondary);
+  }
+  .prose :global(:not(pre) > code) {
+    padding: 2px 6px;
+    border-radius: var(--radius);
+    background: var(--bg-sand);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--text-primary);
+  }
+  .prose :global(hr) {
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background: var(--border-line);
+  }
+
+  /* Code block: scripts/markdown-blog.mjs. Never wraps; scrolls sideways when it has to. */
+  .prose :global(.code) {
+    min-width: 0;
+    border-radius: var(--radius);
+    background: var(--bg-espresso);
+    color: var(--text-on-dark-muted);
+    overflow: clip;
+  }
+  .prose :global(.code__bar) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 14px 20px 14px 24px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+  }
+  .prose :global(.code__lang) {
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+  .prose :global(.code__copy) {
+    margin-left: auto;
+    font-size: 12.5px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--text-on-dark-muted);
+    transition: color 0.2s ease;
+  }
+  .prose :global(.code__copy:hover) {
+    color: var(--text-on-dark);
+  }
+  .prose :global(.code__copy:focus-visible) {
+    outline-color: var(--text-on-dark);
+  }
+  .prose :global(.code pre) {
+    margin: 0;
+    padding: 6px 24px 26px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    line-height: 25px;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .prose :global(.code pre:focus-visible) {
+    outline-offset: -3px;
+    outline-color: var(--text-on-dark);
+  }
+  .prose :global(.code code) {
+    font: inherit;
+  }
+  .prose :global([data-code-cmd]) {
+    color: var(--text-on-dark);
+  }
+  .prose :global([data-code-prompt]) {
+    color: var(--accent-caramel);
+  }
+
+  .prose :global(figure) {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .prose :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+    background: var(--bg-sand);
+  }
+  .prose :global(figcaption) {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--site-muted);
+  }
+
+  .post__tags {
+    padding-top: 14px;
+  }
+  .author {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding-top: 28px;
+    border-top: 1px solid var(--border-line);
+  }
+  .author__who {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .author__name {
+    font-size: calc(30px * var(--display-scale));
+    line-height: 36px;
+    letter-spacing: -0.01em;
+  }
+  .author__title {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--site-muted);
+  }
+  .author__buttons {
+    flex: none;
+    display: flex;
+    gap: 12px;
+  }
+
+  /* Between phone and a full desktop the buttons go under the name. */
+  @media (max-width: 1099.98px) {
+    .author {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* ---- Phone (Figma 277:171) ---- */
+  @media (max-width: 767.98px) {
+    .post__intro {
+      gap: 24px;
+      padding-top: calc(var(--header-h) + 28px);
+      padding-bottom: 32px;
+    }
+    .post__head {
+      display: contents;
+    }
+    .post__title {
+      font-size: calc(54 * var(--u) * var(--display-scale));
+      line-height: calc(56 * var(--u));
+    }
+    .post__lead {
+      font-size: 19px;
+      line-height: 30px;
+      letter-spacing: -0.004em;
+    }
+    .post__facts {
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 12px;
+    }
+    .fact {
+      flex: none;
+    }
+
+    .toc-phone {
+      width: 100%;
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius);
+    }
+    .toc-phone summary {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      list-style: none;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--site-muted);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toc-phone summary::-webkit-details-marker {
+      display: none;
+    }
+    .toc-phone__mark::before {
+      content: '+';
+      font-size: 18px;
+      line-height: 16px;
+      letter-spacing: 0;
+      color: var(--accent-crimson);
+    }
+    .toc-phone[open] .toc-phone__mark::before {
+      content: '−';
+    }
+    .toc-phone ol {
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px 10px;
+    }
+    .toc-phone a {
+      display: block;
+      padding: 9px 0;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--site-ink-soft);
+    }
+
+    .post__body {
+      display: block;
+      padding-top: 8px;
+      padding-bottom: 64px;
+    }
+    .post__article {
+      gap: 22px;
+    }
+    .note {
+      padding: 18px 18px 20px;
+    }
+    .note__text {
+      font-size: 15.5px;
+      line-height: 25px;
+    }
+    .prose {
+      --prose-size: 17px;
+      --prose-line: 29px;
+    }
+    .prose :global(h2) {
+      padding-top: 16px;
+      font-size: calc(34px * var(--display-scale));
+      line-height: 38px;
+    }
+    .prose :global(h3) {
+      padding-top: 4px;
+      font-size: calc(26px * var(--display-scale));
+      line-height: 31px;
+    }
+    .prose :global(ul > li::before) {
+      top: 12px;
+    }
+    .prose :global(.code__bar) {
+      min-height: 38px;
+      padding: 12px 16px 10px 18px;
+    }
+    .prose :global(.code pre) {
+      padding: 4px 18px 20px;
+      font-size: 12px;
+      line-height: 21px;
+    }
+    .prose :global(figure) {
+      gap: 10px;
+    }
+    .prose :global(figcaption) {
+      font-size: 13.5px;
+    }
+    .post__tags {
+      padding-top: 0;
+    }
+    .author {
+      gap: 6px;
+      align-items: stretch;
+      padding-top: 24px;
+    }
+    .author__title {
+      font-size: 13.5px;
+    }
+    .author__buttons {
+      flex-direction: column-reverse;
+      gap: 10px;
+      padding-top: 14px;
+    }
+  }
+</style>

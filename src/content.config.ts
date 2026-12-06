@@ -1,0 +1,32 @@
+// Blog posts: one folder per post in src/blog/, with en.md and bg.md inside (src/blog/README.md).
+// src/lib/blog.ts pairs the two languages, hides drafts and computes the reading time.
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const blog = defineCollection({
+  loader: glob({
+    base: './src/blog',
+    pattern: '*/{en,bg}.md',
+    // '<slug>/<lang>'
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
+  schema: z.object({
+    title: z.string(),
+    /** The italic tail of the title. */
+    titleEm: z.string().optional(),
+    lead: z.string(),
+    date: z.coerce.date(),
+    category: z.enum(['write-up', 'event']),
+    /** The first tag is the topic (shown in the kicker); the others are the tools. */
+    tags: z.array(z.string()).default([]),
+    where: z.string().optional(),
+    /** Terminal cover on the large card. */
+    cover: z.object({ command: z.string(), result: z.string(), note: z.string().optional() }).optional(),
+    /** Write-ups show the default lab note. `false` hides it, a string replaces the text. */
+    labNote: z.union([z.literal(false), z.string()]).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog };

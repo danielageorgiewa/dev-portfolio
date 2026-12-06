@@ -1,0 +1,35 @@
+---
+// A blog post. Title and description come from the post; the Open Graph image is the site's.
+import Base from '../../../layouts/Base.astro';
+import Post from '../../../components/blog/Post.astro';
+import NextPost from '../../../components/blog/NextPost.astro';
+import { getBlog } from '../../../content/blog';
+import { getCv } from '../../../content/cv';
+import { getPosts, nextPost } from '../../../lib/blog';
+import { LANGS, postHref, type Lang } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    for (const post of await getPosts(lang)) paths.push({ params: { lang, slug: post.slug } });
+  }
+  return paths;
+}
+const lang = Astro.params.lang as Lang;
+const posts = await getPosts(lang);
+const post = posts.find((p) => p.slug === Astro.params.slug)!;
+const next = nextPost(posts, post.slug);
+const t = getBlog(lang);
+---
+
+<Base
+  lang={lang}
+  title={`${post.fullTitle} · ${getCv(lang).name}`}
+  description={post.lead}
+  page={`blog/${post.slug}`}
+  ogImage={`/og/${lang}.png`}
+  article={{ published: post.date }}
+>
+  <Post lang={lang} post={post} />
+  {next && <NextPost kicker={t.post.next} title={next.fullTitle} href={postHref(lang, next.slug)} />}
+</Base>

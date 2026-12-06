@@ -19,6 +19,16 @@ export const other = (lang: Lang): Lang => (lang === 'en' ? 'bg' : 'en');
 export const href = (lang: Lang, page = ''): string => `/${lang}/${page}`;
 export const caseHref = (lang: Lang, slug: CaseSlug): string => href(lang, `work/${slug}`);
 export const cvHref = (lang: Lang): string => href(lang, 'cv');
+/** Blog topics: the URL segment of each topic page and the post category it lists. */
+export const TOPICS = { 'write-ups': 'write-up', events: 'event' } as const;
+export type Topic = keyof typeof TOPICS;
+export type Category = (typeof TOPICS)[Topic];
+export const topicOf = (category: Category): Topic => (category === 'write-up' ? 'write-ups' : 'events');
+
+export const blogHref = (lang: Lang): string => href(lang, 'blog');
+export const topicHref = (lang: Lang, topic: Topic): string => href(lang, `blog/topic/${topic}`);
+export const postHref = (lang: Lang, slug: string): string => href(lang, `blog/${slug}`);
+export const rssHref = (lang: Lang): string => href(lang, 'blog/rss.xml');
 export const cvPdfHref = (lang: Lang): string => `/cv/daniela-georgieva-cv-${lang}.pdf`;
 
 export function getStaticLangPaths() {

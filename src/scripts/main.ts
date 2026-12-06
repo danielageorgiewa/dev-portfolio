@@ -2,10 +2,13 @@
 // it only adds motion and the booking widget to markup that is already on the page.
 // (`html.js` itself is set by the inline script in the <head> of layouts/Base.astro.)
 import { boot } from './motion';
+import { initBlog } from './blog';
 import { initCopy } from './copy';
 
 document.documentElement.classList.add('js');
 boot();
+// Before initCopy: it adds the Copy buttons that initCopy then wires up.
+initBlog();
 initCopy();
 
 // The booking widget (scripts/booking.ts) is fetched only on pages that have one.
