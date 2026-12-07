@@ -137,14 +137,16 @@ const date = formatDate(post.date, lang);
           <p class="author__name display">{cv.name}</p>
           <p class="author__title">{cv.title}</p>
         </div>
-        <div class="author__buttons">
-          <Button variant="secondary" href={cvHref(lang)}>{t.post.cv}</Button>
-          <Button variant="primary" href={`${href(lang)}#contact`} arrow="→">{getHome(lang).hero.start}</Button>
+        <div class="author__aside">
+          <div class="post__sign">
+            <Signature />
+          </div>
+          <div class="author__buttons">
+            <Button variant="secondary" href={cvHref(lang)}>{t.post.cv}</Button>
+            <Button variant="primary" href={`${href(lang)}#contact`} arrow="→">{getHome(lang).hero.start}</Button>
+          </div>
         </div>
       </footer>
-      <div class="post__sign">
-        <Signature />
-      </div>
     </div>
   </div>
 </article>
@@ -497,14 +499,20 @@ const date = formatDate(post.date, lang);
   .post__sign {
     display: flex;
     justify-content: flex-end;
-    padding-top: 24px;
   }
   .author {
     display: flex;
     gap: 24px;
-    align-items: center;
+    align-items: flex-start;
     padding-top: 28px;
     border-top: 1px solid var(--border-line);
+  }
+  .author__aside {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 22px;
   }
   .author__who {
     flex: 1 0 0;
@@ -670,10 +678,14 @@ const date = formatDate(post.date, lang);
     .author__title {
       font-size: 13.5px;
     }
+    .author__aside {
+      align-items: stretch;
+      gap: 18px;
+      padding-top: 18px;
+    }
     .author__buttons {
       flex-direction: column-reverse;
       gap: 10px;
-      padding-top: 14px;
     }
   }
 </style>
