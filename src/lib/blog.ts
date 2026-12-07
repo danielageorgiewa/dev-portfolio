@@ -6,6 +6,9 @@ import { LANGS, TOPICS, topicOf, type Category, type Lang, type Topic } from '..
 export interface Post {
   slug: string;
   lang: Lang;
+  /** The language the body and copy are actually in. Equals lang unless the post ships only
+   *  one language: then the other language's routes render this content. */
+  contentLang: Lang;
   entry: CollectionEntry<'blog'>;
   /** Title without the italic part, and the italic tail if there is one. */
   title: string;
@@ -49,29 +52,30 @@ async function load(): Promise<Record<Lang, Post[]>> {
 
   const out: Record<Lang, Post[]> = { en: [], bg: [] };
   for (const [slug, pair] of bySlug) {
-    for (const lang of LANGS) {
-      if (!pair[lang]) {
-        const has = LANGS.find((l) => pair[l]);
-        throw new Error(
-          `Blog post "${slug}" has ${has}.md but no ${lang}.md. Every post needs both languages: add src/blog/${slug}/${lang}.md.`,
-        );
+    // A post may ship one language or both. The languages it does ship, in site order.
+    const present = LANGS.filter((l) => pair[l]);
+    if (present.length === 0) continue;
+    // When a post has both languages their date and category must agree.
+    if (present.length === 2) {
+      const en = pair.en!.data;
+      const bg = pair.bg!.data;
+      if (en.date.getTime() !== bg.date.getTime() || en.category !== bg.category) {
+        throw new Error(`Blog post "${slug}": date and category must be the same in en.md and bg.md.`);
       }
     }
-    const en = pair.en!.data;
-    const bg = pair.bg!.data;
-    if (en.date.getTime() !== bg.date.getTime() || en.category !== bg.category) {
-      throw new Error(`Blog post "${slug}": date and category must be the same in en.md and bg.md.`);
-    }
-    // Drafts are for `astro dev` only. A post is a draft if either language says so.
-    if ((en.draft || bg.draft) && import.meta.env.PROD) continue;
+    // Drafts are for `astro dev` only. A post is a draft if any language it ships says so.
+    if (present.some((l) => pair[l]!.data.draft) && import.meta.env.PROD) continue;
 
     for (const lang of LANGS) {
-      const entry = pair[lang]!;
+      // A single-language post renders its content on the other language's routes too.
+      const contentLang = pair[lang] ? lang : present[0];
+      const entry = pair[contentLang]!;
       const d = entry.data;
       const [subject, ...tools] = d.tags;
       out[lang].push({
         slug,
         lang,
+        contentLang,
         entry,
         title: d.title,
         titleEm: d.titleEm,

@@ -16,14 +16,16 @@ const slugs = ['multi-shop-platform', 'language-school-website', 'warehouse-mana
 const paths = ['en', 'bg'].flatMap((l) => [`/${l}/`, `/${l}/cv/`, ...slugs.map((s) => `/${l}/work/${s}/`), `/${l}/404/`]);
 paths.push('/404.html', '/');
 
-// The blog. Published posts are read from src/blog/ (a post is published when neither
-// language file says `draft: true`), and dist/ has to agree: with posts, the index, the feed
-// and every post exist in both languages; with none, no blog route, link or feed exists.
+// The blog. Published posts are read from src/blog/ (a post ships one language or both, and is
+// published when no language file it ships says `draft: true`), and dist/ has to agree: with
+// posts, the index, the feed and every post exist in both languages (a single-language post
+// renders its content on the other language's routes too); with none, no blog route, link or
+// feed exists.
 const published = [];
 for (const dir of await readdir('src/blog', { withFileTypes: true })) {
   if (!dir.isDirectory()) continue;
   const files = ['en', 'bg'].map((l) => `src/blog/${dir.name}/${l}.md`).filter((f) => existsSync(f));
-  if (files.length !== 2) continue;
+  if (files.length === 0) continue;
   const draft = (await Promise.all(files.map((f) => readFile(f, 'utf8')))).some((md) => /^draft:\s*true\s*$/m.test(md.split(/^---\s*$/m)[1] ?? ''));
   if (!draft) published.push(dir.name);
 }

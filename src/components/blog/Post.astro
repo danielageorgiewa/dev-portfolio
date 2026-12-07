@@ -8,6 +8,7 @@
 import { render } from 'astro:content';
 import Button from '../Button.astro';
 import Chip from '../Chip.astro';
+import Signature from './Signature.astro';
 import { getBlog } from '../../content/blog';
 import { getCv } from '../../content/cv';
 import { getHome } from '../../content/home';
@@ -20,10 +21,13 @@ interface Props {
 }
 const { lang, post } = Astro.props;
 const t = getBlog(lang);
+// The article body and its lab note are in the post's content language, which only differs
+// from the page language for a post that ships a single language.
+const tc = getBlog(post.contentLang);
 const cv = getCv(lang);
 const { Content, headings } = await render(post.entry);
 const sections = headings.filter((h) => h.depth === 2);
-const note = post.labNote === false ? undefined : (post.labNote ?? (post.category === 'write-up' ? t.post.labNote : undefined));
+const note = post.labNote === false ? undefined : (post.labNote ?? (post.category === 'write-up' ? tc.post.labNote : undefined));
 const date = formatDate(post.date, lang);
 ---
 
@@ -111,13 +115,13 @@ const date = formatDate(post.date, lang);
     <div class="post__article">
       {
         note && (
-          <aside class="note">
-            <p class="note__label">{t.post.labOnly}</p>
+          <aside class="note" lang={post.contentLang}>
+            <p class="note__label">{tc.post.labOnly}</p>
             <p class="note__text">{note}</p>
           </aside>
         )
       }
-      <div class="prose" data-post-body data-copy-label={cv.download.verify.copy} data-copy-done={cv.download.verify.copied}>
+      <div class="prose" lang={post.contentLang} data-post-body data-copy-label={cv.download.verify.copy} data-copy-done={cv.download.verify.copied}>
         <Content />
       </div>
       {
@@ -138,6 +142,9 @@ const date = formatDate(post.date, lang);
           <Button variant="primary" href={`${href(lang)}#contact`} arrow="→">{getHome(lang).hero.start}</Button>
         </div>
       </footer>
+      <div class="post__sign">
+        <Signature />
+      </div>
     </div>
   </div>
 </article>
@@ -486,6 +493,11 @@ const date = formatDate(post.date, lang);
 
   .post__tags {
     padding-top: 14px;
+  }
+  .post__sign {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
   }
   .author {
     display: flex;

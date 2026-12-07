@@ -6,16 +6,22 @@ One folder per post. The folder name is the address: `src/blog/my-first-ctf/` be
 ```
 src/blog/my-first-ctf/
   en.md        English
-  bg.md        Bulgarian
+  bg.md        Bulgarian (optional)
   scan.png     images, next to the text
 ```
+
+A post can ship both languages or one. A post with only `en.md` (or only `bg.md`) renders that
+same content on the other language's routes too, so it still appears on both `/en/blog` and
+`/bg/blog`; its page chrome stays in the page language, the article text in the one you wrote.
 
 ## Adding a post
 
 1. Copy `example-post/` and rename the folder.
-2. Write `en.md` and `bg.md`. Both are required: the build stops if one is missing.
+2. Write `en.md`, and `bg.md` too if you want a translation. When you ship both, their `date`
+   and `category` must match.
 3. Check it with `npm run dev` at `/en/blog`.
-4. Set `draft: false` in both files, commit and push. The post is live when Netlify finishes.
+4. Set `draft: false` (in both files, if there are two), commit and push. The post is live when
+   Netlify finishes.
 
 The blog pages, the feed, the header and footer links, the home section and the link on the
 CTF card all appear with the first published post. With no published posts none of them exist.
@@ -54,5 +60,5 @@ write one.
 
 ## Drafts
 
-`draft: true` in either file keeps the post out of the production build completely. The
-example post stays a draft: it is sample content for checking the layout.
+`draft: true` in any language file the post ships keeps the post out of the production build
+completely. The example post stays a draft: it is sample content for checking the layout.
