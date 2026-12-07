@@ -52,9 +52,7 @@ No sessions, user input and databases – but it still popped on the first clean
 
 And this has been sitting here a while – the underlying flaw reportedly reaches all the way back to PHP 5.4, released in 2012, which means it sat in the engine for over a decade. And it's not theoretical: it's been seen exploited in the wild. If you run internet-facing PHP, you've been exposed since then.
 
-## A crash course in runtime memory (the part that made it click)
-
-But first, let me walk you through how PHP (and most programs) handle runtime memory.
+## But first, let me walk you through how PHP (and most programs) handle runtime memory.
 
 You need to understand a few concepts first, and I'll try to build on them sequentially.
 
