@@ -34,7 +34,7 @@ PHP2Shell is a pair of vulnerabilities in the PHP runtime itself (which is the e
 
 These vulnerabilities are both rated 9.2 on CVSS v4.0, and that speaks enough about how serious remediation is. Thankfully, PHP shipped emergency fixes on Oct 21, 2026.
 
-![php2shell_auto.py auto-detecting the lab target](./banner.png "php2shell_auto.py detecting the target: PHP 8.5.11 behind Apache 2.4.69.")
+![php2shell_auto.py auto-detecting the lab target](./auto-detect.png "php2shell_auto.py detecting the target: PHP 8.5.11 behind Apache 2.4.69.")
 
 ## So why should this affect you..?
 
