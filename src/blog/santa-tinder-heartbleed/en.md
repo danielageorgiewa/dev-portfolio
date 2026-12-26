@@ -322,7 +322,7 @@ To recap: by sending a malformed heartbeat (using ready-made probing tools, nmap
 
 ## The impact of Heartbleed
 
-Heartbleed wreaked havoc in the wild back in 2014. Today, it serves as a reminder that attack vectors go beyond your code or even picking the best cipher suite to encrypt your data (although that has become quite the conversation in 2026, too!).
+Heartbleed wreaked havoc in the wild back in 2014. Today, it serves as a reminder that attack vectors go beyond your code or even picking the best cipher suite to encrypt your data.
 
 In the real world, when somebody exploited this it could potentially lift sensitive data straight out of process memory. That could cost a business many things, including a hefty lawsuit regarding personal data protection laws, or furthermore, data allowing unauthorised access into internal systems. What exactly they get is a lottery. It depends entirely on what's in memory when they ask, but "passwords, session tokens, and private keys" is a bad enough list of possible prizes to take it very seriously.
 
