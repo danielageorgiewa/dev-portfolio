@@ -44,15 +44,14 @@ export const blog: BlogContent = {
     writtenBy: 'Автор',
     cv: 'Вижте CV-то ми',
     next: 'Следваща публикация',
+    // The flag box is intentionally English-only (Daniela's call), even on BG routes.
     flag: {
-      kicker: 'Ваш ред',
-      title: 'Хванете флага',
-      hint: 'Решихте ли го сами? Въведете флага и светнете елхата. Проверява се в браузъра ви, нищо не се изпраща и не се запазва.',
-      label: 'Флаг',
+      title: 'Paste the flag above to boost your jolly spirit!',
+      label: 'Flag',
       placeholder: 'O24{...}',
-      submit: 'Изпрати',
-      success: 'Вярно! Весело хакване.',
-      wrong: 'Не съвсем. Проверете формата и опитайте пак.',
+      submit: 'Submit',
+      success: 'Correct! Merry hacking.',
+      wrong: 'Not quite. Check the format and try again.',
     },
   },
   home: {

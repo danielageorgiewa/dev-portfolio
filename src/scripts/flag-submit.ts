@@ -66,8 +66,8 @@ function wire(box: HTMLElement): void {
   const input = box.querySelector<HTMLInputElement>('[data-flag-input]');
   const status = box.querySelector<HTMLElement>('[data-flag-status]');
   const canvas = box.querySelector<HTMLCanvasElement>('[data-flag-confetti]');
-  const target = (box.dataset.sha256 ?? '').toLowerCase();
-  if (!form || !input || !status || !target) return;
+  const targets = new Set((box.dataset.sha256 ?? '').toLowerCase().split(/\s+/).filter(Boolean));
+  if (!form || !input || !status || targets.size === 0) return;
 
   const setState = (state: 'solved' | 'wrong' | 'none', message = ''): void => {
     box.classList.toggle('is-solved', state === 'solved');
@@ -86,7 +86,7 @@ function wire(box: HTMLElement): void {
     if (!guess) return;
     const hex = await sha256Hex(guess);
     if (hex === null) return; // no SubtleCrypto (insecure context): leave the box untouched
-    if (hex === target) {
+    if (targets.has(hex)) {
       setState('solved', box.dataset.success ?? '');
       if (canvas) burst(canvas);
     } else {

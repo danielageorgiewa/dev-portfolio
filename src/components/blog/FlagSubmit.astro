@@ -11,18 +11,16 @@ import Button from '../Button.astro';
 import type { BlogContent } from '../../content/blog.en';
 
 interface Props {
-  sha256: string;
+  sha256: string | string[];
   t: BlogContent['post']['flag'];
 }
 const { sha256, t } = Astro.props;
+// One or more accepted hashes, space-separated for the script.
+const hashes = (Array.isArray(sha256) ? sha256 : [sha256]).join(' ');
 ---
 
-<section class="flag" data-flag-box data-sha256={sha256} data-success={t.success} data-wrong={t.wrong}>
-  <div class="flag__text">
-    <p class="eyebrow flag__kicker">{t.kicker}</p>
-    <h2 class="flag__title display">{t.title}</h2>
-    <p class="flag__hint">{t.hint}</p>
-  </div>
+<section class="flag" data-flag-box data-sha256={hashes} data-success={t.success} data-wrong={t.wrong}>
+  <h2 class="flag__title display">{t.title}</h2>
   <form class="flag__form" data-flag-form novalidate>
     <input
       class="flag__input"
@@ -62,26 +60,12 @@ const { sha256, t } = Astro.props;
     background: var(--bg-sand);
     overflow: clip;
   }
-  .flag__text {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .flag__kicker {
-    color: var(--accent-crimson);
-  }
   .flag__title {
+    max-width: 24ch;
     font-size: calc(38px * var(--display-scale));
     line-height: 42px;
     letter-spacing: -0.015em;
     color: var(--text-primary);
-  }
-  .flag__hint {
-    max-width: 60ch;
-    font-size: 16px;
-    line-height: 25px;
-    letter-spacing: -0.003em;
-    color: var(--site-ink-soft);
   }
   .flag__form {
     display: flex;

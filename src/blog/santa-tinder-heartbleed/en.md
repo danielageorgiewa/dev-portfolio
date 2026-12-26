@@ -10,10 +10,13 @@ cover:
   command: "$ nmap -p 8443 --script ssl-heartbleed TARGET"
   result: "VULNERABLE"
   note: "openssl < 1.0.1g"
-# SHA-256 of the flag, for the "submit the flag" box. The check runs in the browser: the
-# guess is hashed and compared, with no backend and nothing stored.
+# SHA-256 of each accepted flag, for the "submit the flag" box. The check runs in the
+# browser: the guess is hashed and compared, with no backend and nothing stored.
+# Both the challenge flag O24{...} and the DG{M3RRY_H4CK1NG} sign-off count.
 flag:
-  sha256: "b34591846cf40636d887f363ff78913040aff5bffdcfe3d8b01c2bff53a44abd"
+  sha256:
+    - "b34591846cf40636d887f363ff78913040aff5bffdcfe3d8b01c2bff53a44abd"
+    - "2a738c14a0d2c635e308d2221b95c1046d1ddde460d489275f54adf7a614ff00"
 draft: false
 ---
 

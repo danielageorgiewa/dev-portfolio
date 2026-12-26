@@ -27,8 +27,9 @@ export interface Post {
   tags: string[];
   where?: string;
   cover?: { command: string; result: string; note?: string };
-  /** When set, the post ends with a "submit the flag" box checked against this SHA-256 in the browser. */
-  flag?: { sha256: string };
+  /** When set, the post ends with a "submit the flag" box. `sha256` is one accepted flag's
+   *  SHA-256, or several when more than one answer counts. Checked in the browser. */
+  flag?: { sha256: string | string[] };
   labNote?: false | string;
   /** Whole minutes at 200 words a minute, at least 1. */
   minutes: number;

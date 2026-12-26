@@ -43,9 +43,7 @@ export interface BlogContent {
     next: string;
     /** The "submit the flag" box, shown only on posts whose frontmatter sets a flag hash. */
     flag: {
-      kicker: string;
       title: string;
-      hint: string;
       label: string;
       placeholder: string;
       submit: string;
@@ -105,9 +103,7 @@ export const blog: BlogContent = {
     cv: 'See my CV',
     next: 'Next post',
     flag: {
-      kicker: 'Your turn',
-      title: 'Capture the flag',
-      hint: 'Solved it yourself? Drop the flag in and light up the tree. Checked in your browser, nothing is sent or stored.',
+      title: 'Paste the flag above to boost your jolly spirit!',
       label: 'Flag',
       placeholder: 'O24{...}',
       submit: 'Submit',
