@@ -41,6 +41,17 @@ export interface BlogContent {
     writtenBy: string;
     cv: string;
     next: string;
+    /** The "submit the flag" box, shown only on posts whose frontmatter sets a flag hash. */
+    flag: {
+      kicker: string;
+      title: string;
+      hint: string;
+      label: string;
+      placeholder: string;
+      submit: string;
+      success: string;
+      wrong: string;
+    };
   };
   home: {
     /** Inline <em> for the italic part. */
@@ -93,6 +104,16 @@ export const blog: BlogContent = {
     writtenBy: 'Written by',
     cv: 'See my CV',
     next: 'Next post',
+    flag: {
+      kicker: 'Your turn',
+      title: 'Capture the flag',
+      hint: 'Solved it yourself? Drop the flag in and light up the tree. Checked in your browser, nothing is sent or stored.',
+      label: 'Flag',
+      placeholder: 'O24{...}',
+      submit: 'Submit',
+      success: 'Correct! Merry hacking.',
+      wrong: 'Not quite. Check the format and try again.',
+    },
   },
   home: {
     title: 'From the <em>blog</em>',

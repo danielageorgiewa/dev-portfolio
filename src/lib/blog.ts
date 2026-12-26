@@ -27,6 +27,8 @@ export interface Post {
   tags: string[];
   where?: string;
   cover?: { command: string; result: string; note?: string };
+  /** When set, the post ends with a "submit the flag" box checked against this SHA-256 in the browser. */
+  flag?: { sha256: string };
   labNote?: false | string;
   /** Whole minutes at 200 words a minute, at least 1. */
   minutes: number;
@@ -89,6 +91,7 @@ async function load(): Promise<Record<Lang, Post[]>> {
         tags: subject ? [...tools, subject] : [],
         where: d.where,
         cover: d.cover,
+        flag: d.flag,
         labNote: d.labNote,
         minutes: readingMinutes(entry.body ?? ''),
       });

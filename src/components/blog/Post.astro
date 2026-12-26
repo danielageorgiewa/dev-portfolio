@@ -9,6 +9,7 @@ import { render } from 'astro:content';
 import Button from '../Button.astro';
 import Chip from '../Chip.astro';
 import Signature from './Signature.astro';
+import FlagSubmit from './FlagSubmit.astro';
 import { getBlog } from '../../content/blog';
 import { getCv } from '../../content/cv';
 import { getHome } from '../../content/home';
@@ -131,6 +132,7 @@ const date = formatDate(post.date, lang);
           </ul>
         )
       }
+      {post.flag && <FlagSubmit sha256={post.flag.sha256} t={tc.post.flag} />}
       <footer class="author">
         <div class="author__who">
           <p class="eyebrow">{t.post.writtenBy}</p>
