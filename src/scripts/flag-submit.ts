@@ -18,41 +18,51 @@ function burst(canvas: HTMLCanvasElement): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   ctx.scale(dpr, dpr);
 
-  const pieces = Array.from({ length: 90 }, () => ({
-    x: w * (0.15 + Math.random() * 0.7),
-    y: h * 0.35 + (Math.random() - 0.5) * 40,
-    vx: (Math.random() - 0.5) * 7,
-    vy: -6 - Math.random() * 7,
-    size: 5 + Math.random() * 5,
-    rot: Math.random() * Math.PI,
-    vr: (Math.random() - 0.5) * 0.3,
+  // Full-screen snowfall of confetti: pieces stream in from above the top edge, staggered by a
+  // start delay so it keeps falling for a few seconds rather than popping all at once.
+  const EMIT = 2600; // how long new pieces keep appearing (ms)
+  const FALL = 2600; // longest a piece stays on screen after it appears (ms)
+  const DURATION = EMIT + FALL;
+  const pieces = Array.from({ length: 320 }, () => ({
+    x: Math.random() * w,
+    y: -20 - Math.random() * h * 0.5,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: 2.6 + Math.random() * 3.8,
+    size: 7 + Math.random() * 8,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.24,
+    sway: 0.4 + Math.random() * 1.1,
+    phase: Math.random() * Math.PI * 2,
+    delay: Math.random() * EMIT,
     color: CONFETTI_COLORS[(Math.random() * CONFETTI_COLORS.length) | 0],
   }));
 
   const start = performance.now();
-  const DURATION = 1500;
+  let last = start;
   const tick = (now: number): void => {
+    const dt = Math.min((now - last) / 16.67, 2.5); // frames elapsed, capped
+    last = now;
     const t = now - start;
     ctx.clearRect(0, 0, w, h);
-    const fade = Math.max(0, 1 - t / DURATION);
+    const fade = t > DURATION - 700 ? Math.max(0, (DURATION - t) / 700) : 1;
     for (const p of pieces) {
-      p.vy += 0.22; // gravity
-      p.vx *= 0.99;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
+      if (t < p.delay) continue;
+      p.x += (p.vx + Math.sin((t - p.delay) / 220 + p.phase) * p.sway) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      if (p.y - p.size > h) continue;
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
       ctx.restore();
     }
     if (t < DURATION) requestAnimationFrame(tick);
