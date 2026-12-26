@@ -48,7 +48,7 @@ export const blog: BlogContent = {
     flag: {
       title: 'Paste the flag above to boost your jolly spirit!',
       label: 'Flag',
-      placeholder: 'O24{...}',
+      placeholder: 'DG{...}',
       submit: 'Submit',
       success: 'Correct! Merry hacking.',
       wrong: 'Not quite. Check the format and try again.',
