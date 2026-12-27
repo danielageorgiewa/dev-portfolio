@@ -58,6 +58,24 @@ write one.
 - Images: `![Alt text](./scan.png "Caption under the image.")`. Astro resizes and converts
   them. Blur or crop anything private before you save the file here.
 
+## CTF challenge card
+
+A ` ```challenge ` fence becomes the challenge card (built at build time, no client JS).
+Inside the fence:
+
+    Challenge: Santa Tinder
+    Target: TARGET:8443
+    Vulnerability: Heartbleed (CVE-2014-0160)
+    Flag: O24{M1k43L_H33rtbl33d}
+
+- The first line is the title row, the last line is the flag row, and every line between is
+  a detail row, in the order written. Any number of detail rows.
+- The label is whatever you type before the colon, so a Bulgarian post uses Bulgarian
+  labels. The `Flag:` label is not shown (the row prints `$ cat flag.txt` instead), but the
+  line is still required.
+- The flag is real, selectable text. The part between `{` and `}` is highlighted. Do not put
+  a flag here that should stay secret.
+
 ## Drafts
 
 `draft: true` in any language file the post ships keeps the post out of the production build

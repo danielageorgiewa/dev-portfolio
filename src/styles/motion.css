@@ -108,6 +108,11 @@ html.js [data-ctf-state='done'] [data-ctf-hint] {
 html.js [data-ctf-state='done'] [data-ctf-cursor] {
   animation: ctf-blink 1.1s steps(1, end) infinite;
 }
+/* Blog · CTF challenge card: the flag cursor blinks whenever JS is on. Static with JS off
+   (this rule needs html.js) and under reduced motion (the global rule in base.css). */
+html.js [data-challenge-cursor] {
+  animation: ctf-blink 1.1s steps(1, end) infinite;
+}
 @keyframes ctf-blink {
   50% {
     opacity: 0;

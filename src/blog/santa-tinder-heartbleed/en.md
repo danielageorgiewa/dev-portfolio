@@ -310,8 +310,11 @@ Cha cha. Real smooth.
 
 ## The flag
 
-```text
-O24{M1k43L_H33rtbl33d}
+```challenge
+Challenge: Santa Tinder
+Target: TARGET:8443
+Vulnerability: Heartbleed (CVE-2014-0160)
+Flag: O24{M1k43L_H33rtbl33d}
 ```
 
 Dropped into the scoreboard and it's ours! Thankfully, we didn't listen to the decoys, as those only promised coal. Nice try, Santa.

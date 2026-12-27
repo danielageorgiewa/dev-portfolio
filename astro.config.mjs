@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
-import { codeBlocks, figures } from './scripts/markdown-blog.mjs';
+import { codeBlocks, challenge, figures } from './scripts/markdown-blog.mjs';
 import { cspHeaders } from './scripts/csp-headers.mjs';
 
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
   // them their bar, language label and prompt colours at build time.
   markdown: {
     syntaxHighlight: false,
-    processor: satteri({ hastPlugins: [codeBlocks, figures] }),
+    processor: satteri({ hastPlugins: [challenge, codeBlocks, figures] }),
   },
   integrations: [
     sitemap({
